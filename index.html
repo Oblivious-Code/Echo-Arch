@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vice Prototype 3D</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #1a0b2e; font-family: 'Segoe UI', sans-serif; }
+    #hud {
+      position: absolute; top: 20px; left: 20px; color: #fff;
+      background: rgba(0, 0, 0, 0.5); padding: 15px 20px; border-radius: 8px;
+      border-left: 4px solid #ff2a85; pointer-events: none;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 18px; letter-spacing: 2px; color: #ff2a85; }
+    p { margin: 4px 0; font-size: 14px; color: #e0e0e0; }
+    #speedometer {
+      position: absolute; bottom: 20px; right: 20px; color: #00f0ff;
+      font-size: 28px; font-weight: bold; background: rgba(0,0,0,0.6);
+      padding: 10px 20px; border-radius: 8px; border-bottom: 3px solid #00f0ff;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "cannon-es": "https://unpkg.com"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="hud">
+    <h1>LEONIDA PROTOTYPE 3D</h1>
+    <p><b>W / S</b> : Accelerate / Reverse</p>
+    <p><b>A / D</b> : Steer</p>
+    <p><b>SPACE</b> : Handbrake</p>
+    <p><b>R</b> : Reset Car</p>
+  </div>
+  <div id="speedometer">0 KM/H</div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
