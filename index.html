@@ -2,21 +2,134 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vice Prototype 3D</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vice Prototype 3D (Mobile & Desktop)</title>
   <style>
-    body { margin: 0; overflow: hidden; background: #1a0b2e; font-family: 'Segoe UI', sans-serif; }
-    #hud {
-      position: absolute; top: 20px; left: 20px; color: #fff;
-      background: rgba(0, 0, 0, 0.5); padding: 15px 20px; border-radius: 8px;
-      border-left: 4px solid #ff2a85; pointer-events: none;
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
-    h1 { margin: 0 0 8px 0; font-size: 18px; letter-spacing: 2px; color: #ff2a85; }
-    p { margin: 4px 0; font-size: 14px; color: #e0e0e0; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #1a0b2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    #hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 10px 15px;
+      border-radius: 8px;
+      border-left: 4px solid #ff2a85;
+      pointer-events: none;
+    }
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+      color: #ff2a85;
+    }
+    .desktop-hint {
+      margin: 6px 0 0 0;
+      font-size: 12px;
+      color: #d0d0d0;
+    }
+    #top-right {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
     #speedometer {
-      position: absolute; bottom: 20px; right: 20px; color: #00f0ff;
-      font-size: 28px; font-weight: bold; background: rgba(0,0,0,0.6);
-      padding: 10px 20px; border-radius: 8px; border-bottom: 3px solid #00f0ff;
+      color: #00f0ff;
+      font-size: 20px;
+      font-weight: bold;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border-bottom: 3px solid #00f0ff;
+      pointer-events: none;
+    }
+    #btn-reset {
+      background: rgba(255, 42, 133, 0.8);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    #btn-reset:active {
+      background: #ff2a85;
+      transform: scale(0.95);
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      position: absolute;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+    }
+    .control-group {
+      display: flex;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .touch-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(20, 20, 35, 0.65);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .touch-btn.active {
+      background: rgba(255, 42, 133, 0.75);
+      border-color: #ff2a85;
+      transform: scale(0.94);
+    }
+    .pedal-btn {
+      width: 64px;
+      height: 85px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+    #btn-gas.active {
+      background: rgba(0, 240, 255, 0.7);
+      border-color: #00f0ff;
+    }
+    #btn-drift {
+      height: 60px;
+      width: 60px;
+      border-radius: 50%;
+      align-self: center;
+      font-size: 12px;
+    }
+
+    /* Hide desktop keyboard hints on touch screens */
+    @media (hover: none) and (pointer: coarse) {
+      .desktop-hint { display: none; }
     }
   </style>
   <script type="importmap">
@@ -30,13 +143,30 @@
 </head>
 <body>
   <div id="hud">
-    <h1>LEONIDA PROTOTYPE 3D</h1>
-    <p><b>W / S</b> : Accelerate / Reverse</p>
-    <p><b>A / D</b> : Steer</p>
-    <p><b>SPACE</b> : Handbrake</p>
-    <p><b>R</b> : Reset Car</p>
+    <h1>LEONIDA 3D</h1>
+    <p class="desktop-hint"><b>WASD / Arrows</b>: Drive &bull; <b>Space</b>: Drift &bull; <b>R</b>: Reset</p>
   </div>
-  <div id="speedometer">0 KM/H</div>
+
+  <div id="top-right">
+    <div id="speedometer">0 KM/H</div>
+    <button id="btn-reset">RESET CAR</button>
+  </div>
+
+  <div id="touch-controls">
+    <!-- Left Hand: Steering -->
+    <div class="control-group">
+      <div class="touch-btn" id="btn-left">&#9664;</div>
+      <div class="touch-btn" id="btn-right">&#9654;</div>
+    </div>
+
+    <!-- Right Hand: Drift, Reverse/Brake, Gas -->
+    <div class="control-group">
+      <div class="touch-btn" id="btn-drift">DRIFT</div>
+      <div class="touch-btn pedal-btn" id="btn-brake">REV</div>
+      <div class="touch-btn pedal-btn" id="btn-gas">GAS</div>
+    </div>
+  </div>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>
