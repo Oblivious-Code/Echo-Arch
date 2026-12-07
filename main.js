@@ -1,29 +1,32 @@
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 
-// --- 1. SCENE & RENDERER SETUP ---
+// --- 1. SCENE & MOBILE-OPTIMIZED RENDERER ---
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xff6b6b);
 scene.fog = new THREE.FogExp2(0xff6b6b, 0.0045);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 800);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(window.innerWidth, window.innerHeight);
+// Cap pixel ratio at 2 so high-DPI mobile screens maintain smooth 60 FPS
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.appendChild(renderer.domElement);
 
 // --- 2. LIGHTING (VICE SUNSET VIBES) ---
-const ambientLight = new THREE.AmbientLight(0x404060, 1.5);
+const ambientLight = new THREE.AmbientLight(0x404060, 1.6);
 scene.add(ambientLight);
 
-const sunLight = new THREE.DirectionalLight(0xffd1a9, 2.5);
+const sunLight = new THREE.DirectionalLight(0xffd1a9, 2.4);
 sunLight.position.set(100, 120, -100);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 2048;
-sunLight.shadow.mapSize.height = 2048;
+sunLight.shadow.mapSize.width = 1024; // Optimized for mobile GPUs
+sunLight.shadow.mapSize.height = 1024;
 sunLight.shadow.camera.near = 10;
-sunLight.shadow.camera.far = 400;
-const d = 150;
+sunLight.shadow.camera.far = 350;
+const d = 120;
 sunLight.shadow.camera.left = -d;
 sunLight.shadow.camera.right = d;
 sunLight.shadow.camera.top = d;
@@ -61,14 +64,12 @@ const blockSpacing = 50;
 
 for (let x = -200; x <= 200; x += blockSpacing) {
   for (let z = -200; z <= 200; z += blockSpacing) {
-    // Leave central cross-roads open
     if (Math.abs(x) < 25 || Math.abs(z) < 25) continue;
 
     const width = 26;
     const depth = 26;
     const height = Math.floor(Math.random() * 45) + 15;
 
-    // Building Mesh
     const bGeo = new THREE.BoxGeometry(width, height, depth);
     const bMat = new THREE.MeshStandardMaterial({
       color: 0x1e1e2e,
@@ -81,7 +82,6 @@ for (let x = -200; x <= 200; x += blockSpacing) {
     building.receiveShadow = true;
     scene.add(building);
 
-    // Neon Roof Trim
     const trimGeo = new THREE.BoxGeometry(width + 0.4, 0.8, depth + 0.4);
     const trimColor = neonColors[Math.floor(Math.random() * neonColors.length)];
     const trimMat = new THREE.MeshBasicMaterial({ color: trimColor });
@@ -89,7 +89,6 @@ for (let x = -200; x <= 200; x += blockSpacing) {
     trim.position.set(x, height - 1, z);
     scene.add(trim);
 
-    // Building Physics Collider
     const bBody = new CANNON.Body({ mass: 0 });
     bBody.addShape(new CANNON.Box(new CANNON.Vec3(width / 2, height / 2, depth / 2)));
     bBody.position.set(x, height / 2, z);
@@ -103,7 +102,6 @@ const chassisBody = new CANNON.Body({ mass: 180 });
 chassisBody.addShape(chassisShape);
 chassisBody.position.set(0, 2, 0);
 
-// Car Visual Mesh
 const carGroup = new THREE.Group();
 const bodyMesh = new THREE.Mesh(
   new THREE.BoxGeometry(2, 0.8, 4.4),
@@ -156,9 +154,8 @@ wheelPositions.forEach((pos) => {
 
 vehicle.addToWorld(world);
 
-// Wheel Visual Meshes
 const wheelMeshes = [];
-const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 20);
+const wheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.3, 16);
 wheelGeo.rotateZ(Math.PI / 2);
 const wheelMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.7 });
 
@@ -169,32 +166,72 @@ vehicle.wheelInfos.forEach(() => {
   wheelMeshes.push(wMesh);
 });
 
-// --- 6. CONTROLS ---
-const keys = { w: false, a: false, s: false, d: false, space: false };
+// --- 6. UNIFIED INPUT STATE (KEYBOARD + MULTI-TOUCH) ---
+const input = { forward: false, backward: false, left: false, right: false, brake: false };
 
+function resetCar() {
+  chassisBody.position.set(0, 3, 0);
+  chassisBody.quaternion.set(0, 0, 0, 1);
+  chassisBody.velocity.set(0, 0, 0);
+  chassisBody.angularVelocity.set(0, 0, 0);
+}
+
+// Keyboard Listeners
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || e.key === 'ArrowUp') keys.w = true;
-  if (k === 's' || e.key === 'ArrowDown') keys.s = true;
-  if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
-  if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
-  if (e.code === 'Space') keys.space = true;
-  if (k === 'r') {
-    chassisBody.position.set(0, 3, 0);
-    chassisBody.quaternion.set(0, 0, 0, 1);
-    chassisBody.velocity.set(0, 0, 0);
-    chassisBody.angularVelocity.set(0, 0, 0);
-  }
+  if (k === 'w' || e.key === 'ArrowUp') input.forward = true;
+  if (k === 's' || e.key === 'ArrowDown') input.backward = true;
+  if (k === 'a' || e.key === 'ArrowLeft') input.left = true;
+  if (k === 'd' || e.key === 'ArrowRight') input.right = true;
+  if (e.code === 'Space') input.brake = true;
+  if (k === 'r') resetCar();
 });
 
 window.addEventListener('keyup', (e) => {
   const k = e.key.toLowerCase();
-  if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
-  if (k === 's' || e.key === 'ArrowDown') keys.s = false;
-  if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
-  if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
-  if (e.code === 'Space') keys.space = false;
+  if (k === 'w' || e.key === 'ArrowUp') input.forward = false;
+  if (k === 's' || e.key === 'ArrowDown') input.backward = false;
+  if (k === 'a' || e.key === 'ArrowLeft') input.left = false;
+  if (k === 'd' || e.key === 'ArrowRight') input.right = false;
+  if (e.code === 'Space') input.brake = false;
 });
+
+// Multi-Touch Button Helper
+function bindTouchButton(elementId, inputKey) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+
+  const activate = (e) => {
+    e.preventDefault();
+    input[inputKey] = true;
+    el.classList.add('active');
+  };
+
+  const deactivate = (e) => {
+    e.preventDefault();
+    input[inputKey] = false;
+    el.classList.remove('active');
+  };
+
+  el.addEventListener('touchstart', activate, { passive: false });
+  el.addEventListener('touchend', deactivate, { passive: false });
+  el.addEventListener('touchcancel', deactivate, { passive: false });
+
+  // Also support mouse clicks on touch buttons for easy desktop testing
+  el.addEventListener('mousedown', activate);
+  el.addEventListener('mouseup', deactivate);
+  el.addEventListener('mouseleave', deactivate);
+}
+
+bindTouchButton('btn-left', 'left');
+bindTouchButton('btn-right', 'right');
+bindTouchButton('btn-gas', 'forward');
+bindTouchButton('btn-brake', 'backward');
+bindTouchButton('btn-drift', 'brake');
+
+const resetBtn = document.getElementById('btn-reset');
+resetBtn.addEventListener('touchstart', (e) => { e.preventDefault(); resetCar(); }, { passive: false });
+resetBtn.addEventListener('click', resetCar);
 
 function updateControls() {
   const maxForce = 900;
@@ -202,12 +239,12 @@ function updateControls() {
   const brakeForce = 35;
 
   let engineForce = 0;
-  if (keys.w) engineForce = -maxForce;
-  if (keys.s) engineForce = maxForce * 0.6;
+  if (input.forward) engineForce = -maxForce;
+  if (input.backward) engineForce = maxForce * 0.6;
 
   let steerVal = 0;
-  if (keys.a) steerVal = maxSteer;
-  if (keys.d) steerVal = -maxSteer;
+  if (input.left) steerVal = maxSteer;
+  if (input.right) steerVal = -maxSteer;
 
   vehicle.applyEngineForce(engineForce, 2);
   vehicle.applyEngineForce(engineForce, 3);
@@ -215,7 +252,7 @@ function updateControls() {
   vehicle.setSteeringValue(steerVal, 0);
   vehicle.setSteeringValue(steerVal, 1);
 
-  const brake = keys.space ? brakeForce : 0;
+  const brake = input.brake ? brakeForce : 0;
   vehicle.setBrake(brake, 2);
   vehicle.setBrake(brake, 3);
 }
@@ -231,11 +268,9 @@ function animate() {
   updateControls();
   world.step(1 / 60, dt, 3);
 
-  // Sync Car Chassis
   carGroup.position.copy(chassisBody.position);
   carGroup.quaternion.copy(chassisBody.quaternion);
 
-  // Sync Wheels
   for (let i = 0; i < vehicle.wheelInfos.length; i++) {
     vehicle.updateWheelTransform(i);
     const t = vehicle.wheelInfos[i].worldTransform;
@@ -243,8 +278,12 @@ function animate() {
     wheelMeshes[i].quaternion.copy(t.quaternion);
   }
 
-  // Smooth Third-Person Chase Camera
-  const relativeCameraOffset = new THREE.Vector3(0, 4.2, -9.5);
+  // Smooth Third-Person Chase Camera (adjusts slightly for portrait screens)
+  const isPortrait = window.innerHeight > window.innerWidth;
+  const camDistance = isPortrait ? -12.5 : -9.5;
+  const camHeight = isPortrait ? 5.2 : 4.2;
+
+  const relativeCameraOffset = new THREE.Vector3(0, camHeight, camDistance);
   const cameraOffset = relativeCameraOffset.applyMatrix4(carGroup.matrixWorld);
   camera.position.lerp(cameraOffset, 0.12);
   camera.lookAt(
@@ -253,7 +292,6 @@ function animate() {
     carGroup.position.z
   );
 
-  // Update Speedometer
   const speedKmh = Math.round(chassisBody.velocity.length() * 3.6);
   speedEl.textContent = `${speedKmh} KM/H`;
 
@@ -262,8 +300,7 @@ function animate() {
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
+camera.updateProjectionMatrix();
+renderer.setSize(window.innerWidth, window.innerHeight);
 });
-
 animate();
