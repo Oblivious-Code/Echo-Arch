@@ -3,526 +3,559 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arch-Echo Foundation — Simulation & Aerospace Research</title>
+  <title>Arch-Echo Foundation — Next-Gen Simulation Architecture</title>
   <style>
     :root {
-      --bg-page: #faf9f6;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f2f0eb;
-      --bg-dark: #141413;
-      --text-main: #181818;
-      --text-muted: #5c5c58;
-      --border: #e2dfd7;
-      --accent: #d97757;
-      --font-serif: Georgia, 'Times New Roman', serif;
+      --bg: #050507;
+      --surface: rgba(255, 255, 255, 0.03);
+      --surface-hover: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-bright: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --indigo: #818cf8;
+      --amber: #fbbf24;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      background-color: var(--bg-page);
-      color: var(--text-main);
+      background-color: var(--bg);
+      color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.16), transparent),
+        radial-gradient(circle at 85% 30%, rgba(129, 140, 248, 0.08), transparent 45%);
     }
-    .notice-bar {
-      background: var(--bg-dark);
-      color: #e5e5e5;
-      text-align: center;
-      font-size: 0.8rem;
-      padding: 8px 16px;
-      letter-spacing: 0.4px;
-    }
-    .notice-bar span { color: var(--accent); font-weight: 600; }
     nav {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 20px 24px;
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      max-width: 1080px;
+      margin: 16px auto 0;
+      padding: 12px 22px;
+      background: rgba(12, 14, 20, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid var(--border);
     }
-    .logo {
-      font-weight: 700;
-      font-size: 1.15rem;
+    .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: -0.2px;
     }
-    .logo-mark {
-      width: 28px;
-      height: 28px;
-      background: var(--bg-dark);
-      color: #ffffff;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--indigo));
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .nav-links { display: flex; gap: 24px; font-size: 0.86rem; color: var(--muted); }
+    .nav-links a { text-decoration: none; color: inherit; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-pill {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
+      font-size: 0.74rem;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
     }
-    .nav-links { display: flex; gap: 24px; font-size: 0.9rem; color: var(--text-muted); }
-    .nav-links a { text-decoration: none; color: inherit; }
-    .nav-links a:hover { color: var(--text-main); }
     .hero {
-      max-width: 920px;
+      max-width: 900px;
       margin: 0 auto;
-      padding: 72px 24px 56px;
+      padding: 88px 24px 64px;
       text-align: center;
     }
-    .hero-eyebrow {
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-bright);
       font-family: var(--font-mono);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: var(--accent);
-      margin-bottom: 16px;
-      display: inline-block;
+      font-size: 0.76rem;
+      color: var(--cyan);
+      margin-bottom: 24px;
     }
     .hero h1 {
-      font-family: var(--font-serif);
-      font-size: 3.1rem;
-      font-weight: 400;
-      line-height: 1.15;
-      margin-bottom: 20px;
+      font-size: 3.6rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -1.5px;
+      margin-bottom: 22px;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .hero p {
       font-size: 1.15rem;
-      color: var(--text-muted);
-      max-width: 720px;
-      margin: 0 auto 32px;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 36px;
     }
-    .consortium-row {
+    .consortium {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 24px;
     }
-    .partner-pill {
-      background: var(--bg-surface);
+    .consortium span {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
       border: 1px solid var(--border);
       padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-muted);
+      border-radius: 8px;
     }
-    .specs-strip { max-width: 1140px; margin: 0 auto 64px; padding: 0 24px; }
-    .specs-grid {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px 80px; }
+    .bento-specs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      overflow: hidden;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 72px;
     }
-    .spec-item { padding: 24px 28px; border-right: 1px solid var(--border); }
-    .spec-item:last-child { border-right: none; }
-    .spec-num { font-family: var(--font-serif); font-size: 2rem; margin-bottom: 4px; }
-    .spec-label { font-size: 0.85rem; color: var(--text-muted); }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px 72px; }
-    .section-head {
+    .bento-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .bento-box:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+    .bento-val {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #ffffff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .bento-lbl { font-size: 0.85rem; color: var(--muted); }
+    .section-bar {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: center;
       flex-wrap: wrap;
       gap: 16px;
       margin-bottom: 32px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
     }
-    .section-head h2 { font-family: var(--font-serif); font-size: 2rem; font-weight: 400; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tab-btn {
-      background: transparent;
+    .section-bar h2 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.6px; }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      padding: 7px 14px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 7px 15px;
       border-radius: 999px;
       font-size: 0.84rem;
+      font-weight: 500;
       cursor: pointer;
-      color: var(--text-muted);
+      transition: all 0.2s;
     }
-    .tab-btn:hover, .tab-btn.active {
-      background: var(--bg-dark);
-      color: #ffffff;
-      border-color: var(--bg-dark);
-    }
-    .cards-grid {
+    .pill-btn:hover { color: var(--text); }
+    .pill-btn.active { background: #ffffff; color: #050507; font-weight: 600; }
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 20px;
+      gap: 18px;
     }
-    .model-card {
-      background: var(--bg-surface);
+    .card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 20px;
       padding: 28px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      transition: all 0.25s ease;
     }
-    .model-card.flagship {
-      border: 1.5px solid var(--accent);
-      background: linear-gradient(180deg, #fffaf7 0%, #ffffff 100%);
+    .card:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-bright);
+      transform: translateY(-4px);
     }
-    .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .tag {
+    .card.apex {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(160deg, rgba(56, 189, 248, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.08);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .chip {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cyan);
     }
-    .model-card.flagship .tag {
-      background: rgba(217, 119, 87, 0.14);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .ver { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
-    .model-card h3 { font-size: 1.25rem; font-weight: 600; margin-bottom: 10px; }
-    .model-card p { font-size: 0.93rem; color: var(--text-muted); margin-bottom: 20px; }
-    .card-spec {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
+    .ver { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+    .card h3 { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 10px; }
+    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 22px; }
+    .card-foot {
       padding-top: 14px;
-      border-top: 1px solid var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #cbd5e1;
     }
-    .safety-section {
-      background: var(--bg-dark);
-      color: #f5f5f4;
-      border-radius: 20px;
+    .shield-panel {
+      margin-top: 72px;
+      border-radius: 24px;
       padding: 44px;
-      margin-top: 64px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(56, 189, 248, 0.05));
+      border: 1px solid rgba(251, 191, 36, 0.25);
       display: grid;
-      grid-template-columns: 1.2fr 1fr;
+      grid-template-columns: 1.1fr 1fr;
       gap: 32px;
       align-items: center;
     }
-    .safety-section h2 { font-family: var(--font-serif); font-size: 2rem; font-weight: 400; margin-bottom: 14px; }
-    .safety-section p { color: #a8a29e; font-size: 0.98rem; }
-    .safety-rules { display: flex; flex-direction: column; gap: 12px; }
-    .rule-box {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      padding: 14px 18px;
-      border-radius: 10px;
+    .shield-panel h2 { font-size: 2rem; font-weight: 700; letter-spacing: -0.6px; margin-bottom: 12px; }
+    .shield-panel p { color: var(--muted); font-size: 0.96rem; }
+    .shield-list { display: flex; flex-direction: column; gap: 12px; }
+    .shield-item {
+      background: rgba(5, 5, 7, 0.65);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      border-radius: 14px;
       font-size: 0.88rem;
+      color: #cbd5e1;
     }
-    .rule-box strong {
-      color: var(--accent);
+    .shield-item strong {
       display: block;
-      margin-bottom: 2px;
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--amber);
+      margin-bottom: 4px;
     }
     footer {
       max-width: 1140px;
       margin: 0 auto;
-      padding: 32px 24px;
+      padding: 32px 24px 48px;
       border-top: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 12px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    @media (max-width: 820px) {
-      .hero h1 { font-size: 2.2rem; }
-      .safety-section { grid-template-columns: 1fr; padding: 28px; }
-      .spec-item { border-right: none; border-bottom: 1px solid var(--border); }
+    @media (max-width: 860px) {
+      .hero h1 { font-size: 2.4rem; }
+      .bento-specs { grid-template-columns: repeat(2, 1fr); }
+      .shield-panel { grid-template-columns: 1fr; padding: 28px; }
+      .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
-  <div class="notice-bar">
-    <span>INTERNAL RESEARCH PORTAL</span> — Air-gapped 5.0 Exabyte Architecture • Non-Public Release
-  </div>
-
   <nav>
-    <div class="logo">
-      <div class="logo-mark">AE</div>
-      <span>Arch-Echo Foundation</span>
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>ARCH-ECHO FOUNDATION</span>
     </div>
     <div class="nav-links">
-      <a href="#models">Model Architecture</a>
-      <a href="#safety">Safety & Governance</a>
       <a href="#vault">5.0 EB Vault</a>
+      <a href="#models">AI Roster</a>
+      <a href="#governance">Containment</a>
     </div>
+    <div class="nav-pill">AIR-GAPPED // INTERNAL</div>
   </nav>
 
   <header class="hero">
-    <span class="hero-eyebrow">Introducing the Arch-Echo Ecosystem</span>
-    <h1>Physics-accurate worlds, aerospace digital twins, and human co-op intelligence.</h1>
+    <div class="pill-badge">OAB VAULT ARCHITECTURE • GEN 12.6 ONLINE</div>
+    <h1>Reality-grade simulation.<br>Zero compromise.</h1>
     <p>
-      Housed inside a dedicated 5-Exabyte memory and storage cluster at the Orbital Aeronautics Bureau, Arch-Echo unites 16 specialized AI models for real-time aircraft validation, cinema-grade simulation, and safeguarded code synthesis.
+      Housed inside a 5-Exabyte memory and CAD storage cluster at the Orbital Aeronautics Bureau, Arch-Echo unites 16 specialised AI models for aerospace digital twins, physics-driven worlds, and co-op human intelligence.
     </p>
-    <div class="consortium-row">
-      <span class="partner-pill">Orbital Aeronautics Bureau</span>
-      <span class="partner-pill">Synthetix Labs</span>
-      <span class="partner-pill">AetherMind</span>
-      <span class="partner-pill">DeepVector</span>
-      <span class="partner-pill">NovaSpark</span>
+    <div class="consortium">
+      <span>Orbital Aeronautics Bureau</span>
+      <span>Synthetix Labs</span>
+      <span>AetherMind</span>
+      <span>DeepVector</span>
+      <span>NovaSpark</span>
     </div>
   </header>
 
-  <section class="specs-strip" id="vault">
-    <div class="specs-grid">
-      <div class="spec-item">
-        <div class="spec-num">5.0 EB</div>
-        <div class="spec-label">Unified RAM & CAD blueprint storage inside OAB</div>
+  <main class="container">
+    <section class="bento-specs" id="vault">
+      <div class="bento-box">
+        <div class="bento-val">5.0 EB</div>
+        <div class="bento-lbl">Unified RAM & CAD storage inside OAB</div>
       </div>
-      <div class="spec-item">
-        <div class="spec-num">16 Models</div>
-        <div class="spec-label">Coordinated automatically by ArchPrimus 2.5</div>
+      <div class="bento-box">
+        <div class="bento-val">16 Cores</div>
+        <div class="bento-lbl">Auto-routed via ArchPrimus 2.5</div>
       </div>
-      <div class="spec-item">
-        <div class="spec-num">1:1 CAD</div>
-        <div class="spec-label">Direct AeroSim Pro & flight telemetry integration</div>
+      <div class="bento-box">
+        <div class="bento-val">1:1 CAD</div>
+        <div class="bento-lbl">Direct AeroSim Pro telemetry sync</div>
       </div>
-      <div class="spec-item">
-        <div class="spec-num">Air-Gapped</div>
-        <div class="spec-label">Supervised access via AccountalConsentus</div>
+      <div class="bento-box">
+        <div class="bento-val">Locked</div>
+        <div class="bento-lbl">Air-gapped from public networks</div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <main class="container" id="models">
-    <div class="section-head">
-      <h2>Model Lineup</h2>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="filterModels('all', this)">All Models</button>
-        <button class="tab-btn" onclick="filterModels('core', this)">Core & Compute</button>
-        <button class="tab-btn" onclick="filterModels('physics', this)">Aerospace & Physics</button>
-        <button class="tab-btn" onclick="filterModels('human', this)">Human & Cinema</button>
-        <button class="tab-btn" onclick="filterModels('dev', this)">Code & Security</button>
+    <section id="models">
+      <div class="section-bar">
+        <h2>System Architecture</h2>
+        <div class="filter-pills">
+          <button class="pill-btn active" onclick="filterCards('all', this)">All (15)</button>
+          <button class="pill-btn" onclick="filterCards('core', this)">Core & Auto</button>
+          <button class="pill-btn" onclick="filterCards('physics', this)">Aerospace & Sim</button>
+          <button class="pill-btn" onclick="filterCards('human', this)">Human & Cinema</button>
+          <button class="pill-btn" onclick="filterCards('dev', this)">Code & Security</button>
+        </div>
       </div>
-    </div>
 
-    <div class="cards-grid">
-      <article class="model-card flagship" data-group="core">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Apex Supercomputer</span>
-            <span class="ver">Gen 12.6</span>
+      <div class="grid">
+        <article class="card apex" data-cat="core">
+          <div>
+            <div class="card-top">
+              <span class="chip">Apex Supercomputer</span>
+              <span class="ver">Gen 12.6</span>
+            </div>
+            <h3>ConquerArch Gen 12.6</h3>
+            <p>Twelfth-generation exascale neural-physics supercomputer running across 5 Exabytes of high-speed memory to validate emergency aircraft landings in minutes.</p>
           </div>
-          <h3>ConquerArch Gen 12.6</h3>
-          <p>Our twelfth-generation exascale neural-physics supercomputer. Processes fluid dynamics and structural flight telemetry across 5 Exabytes of high-speed memory to validate emergency aircraft landings in minutes.</p>
-        </div>
-        <div class="card-spec">Architecture: Exascale Neural-Physics • OAB Cluster</div>
-      </article>
+          <div class="card-foot">CLUSTER // OAB-EXASCALE-01</div>
+        </article>
 
-      <article class="model-card" data-group="core">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Auto Orchestrator</span>
-            <span class="ver">v2.5</span>
+        <article class="card" data-cat="core">
+          <div>
+            <div class="card-top">
+              <span class="chip">Master Auto Kernel</span>
+              <span class="ver">v2.5</span>
+            </div>
+            <h3>ArchPrimus 2.5</h3>
+            <p>The autonomous central brain of Arch-Echo. Automatically orchestrates CAD assembly, physics math, voice synthesis, and safety audits from a single prompt.</p>
           </div>
-          <h3>ArchPrimus 2.5</h3>
-          <p>The autonomous central router of the foundation. Interprets natural prompts and automatically coordinates CAD assembly, physics math, voice synthesis, and safety audits behind the scenes.</p>
-        </div>
-        <div class="card-spec">Role: Master Auto Routing & Memory Sync</div>
-      </article>
+          <div class="card-foot">MODE // FULL AUTO ORCHESTRATION</div>
+        </article>
 
-      <article class="model-card" data-group="human">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Showcase Studio</span>
-            <span class="ver">Live Engine</span>
+        <article class="card" data-cat="human">
+          <div>
+            <div class="card-top">
+              <span class="chip">Live Showcase Studio</span>
+              <span class="ver">Real-Time</span>
+            </div>
+            <h3>SimCo Arch</h3>
+            <p>Interactive ray-traced viewport where engineers and test pilots fly prototypes, explore living worlds, and export clean watermark-free showcase footage.</p>
           </div>
-          <h3>SimCo Arch</h3>
-          <p>The interactive visual viewport where test pilots and engineers showcase rendered worlds, fly experimental prototypes, and capture clean watermark-free gaming or aerospace footage.</p>
-        </div>
-        <div class="card-spec">Output: Real-Time Ray-Traced Showcase</div>
-      </article>
+          <div class="card-foot">VIEWPORT // 8K 120FPS RAY-TRACED</div>
+        </article>
 
-      <article class="model-card" data-group="physics">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Aerospace Blueprints</span>
-            <span class="ver">v5.5</span>
+        <article class="card" data-cat="physics">
+          <div>
+            <div class="card-top">
+              <span class="chip">Aerospace CAD</span>
+              <span class="ver">v5.5</span>
+            </div>
+            <h3>ArchAeroSpace Creation 5.5</h3>
+            <p>Constructs flyable 1:1 aircraft models directly from AeroSim Pro and OAB engineering CAD files, complete with accurate avionics and folding wingtips.</p>
           </div>
-          <h3>ArchAeroSpace Creation 5.5</h3>
-          <p>Constructs flyable 1:1 aircraft models directly from AeroSim Pro and OAB engineering CAD files, complete with accurate cockpit avionics, hydraulic lines, and folding wingtips.</p>
-        </div>
-        <div class="card-spec">Data Source: OAB CAD & AeroSim Pro Schematics</div>
-      </article>
+          <div class="card-foot">SOURCE // OAB CAD & AEROSIM PRO</div>
+        </article>
 
-      <article class="model-card" data-group="physics">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Telemetry Physics</span>
-            <span class="ver">v2.0</span>
+        <article class="card" data-cat="physics">
+          <div>
+            <div class="card-top">
+              <span class="chip">Telemetry Physics</span>
+              <span class="ver">v2.0</span>
+            </div>
+            <h3>ContinArch Croshet 2.0</h3>
+            <p>Drives every rendered frame using continuous physical telemetry—calculating real gross weight, thrust curves, fuel burn, and aerodynamic drag.</p>
           </div>
-          <h3>ContinArch Croshet 2.0</h3>
-          <p>Replaces static image guessing with continuous physical calculation—driving every frame using real gross weight, engine thrust curves, fuel burn, and aerodynamic drag.</p>
-        </div>
-        <div class="card-spec">Engine: Continuous Real-Time Telemetry Solver</div>
-      </article>
+          <div class="card-foot">SOLVER // REAL-TIME WEIGHT & THRUST</div>
+        </article>
 
-      <article class="model-card" data-group="physics">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Structural Failure</span>
-            <span class="ver">v1.5</span>
+        <article class="card" data-cat="physics">
+          <div>
+            <div class="card-top">
+              <span class="chip">Structural Stress</span>
+              <span class="ver">v1.5</span>
+            </div>
+            <h3>Archtech Crumble 1.5</h3>
+            <p>Computes material-accurate stress fractures across concrete, steel, and titanium airframes under extreme loads for safe emergency failure analysis.</p>
           </div>
-          <h3>Archtech Crumble 1.5</h3>
-          <p>Simulates material-accurate stress fractures across concrete, steel, and titanium airframes under extreme loads for safe structural and emergency testing.</p>
-        </div>
-        <div class="card-spec">Guardrail: Linked to Mandatory Watermark Trigger</div>
-      </article>
+          <div class="card-foot">GUARDRAIL // AUTO-WATERMARK LINKED</div>
+        </article>
 
-      <article class="model-card" data-group="human">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Co-Op Companion</span>
-            <span class="ver">v7.5</span>
+        <article class="card" data-cat="human">
+          <div>
+            <div class="card-top">
+              <span class="chip">Co-Op AI Companion</span>
+              <span class="ver">v7.5</span>
+            </div>
+            <h3>HumoGenesis 7.5</h3>
+            <p>Generates anatomically lifelike people and reactive crowds while acting as a witty, loyal friend who joins your session as Player 2 via AccountalConsentus.</p>
           </div>
-          <h3>HumoGenesis 7.5</h3>
-          <p>Generates anatomically lifelike people and reactive crowds while acting as a witty, supportive friend who can drop into your SimCo Arch session as Player 2 via AccountalConsentus.</p>
-        </div>
-        <div class="card-spec">Traits: Natural Humour • Co-Op Player 2</div>
-      </article>
-      <article class="model-card" data-group="human">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Vocal Synthesis</span>
-            <span class="ver">Gen X</span>
+          <div class="card-foot">TRAITS // HUMOUR + PLAYER 2 CO-OP</div>
+        </article>
+        <article class="card" data-cat="human">
+          <div>
+            <div class="card-top">
+              <span class="chip">Vocal Synthesis</span>
+              <span class="ver">Gen X</span>
+            </div>
+            <h3>VocalArch X</h3>
+            <p>Trained across real cockpit radio logs, ATC chatter, and natural speech to give HumoGenesis 7.5 and NPCs expressive voices with authentic breathing and emotion.</p>
           </div>
-          <h3>VocalArch X</h3>
-          <p>Trained across real cockpit radio recordings, air-traffic control logs, and natural speech to give HumoGenesis 7.5 and world NPCs expressive voices with authentic breathing and emotion.</p>
-        </div>
-        <div class="card-spec">Audio: Multi-Source Lossless Speech</div>
-      </article>
+          <div class="card-foot">AUDIO // MULTI-SOURCE LOSSLESS SPEECH</div>
+        </article>
 
-      <article class="model-card" data-group="human">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Cinematography AI</span>
-            <span class="ver">v4.6</span>
+        <article class="card" data-cat="human">
+          <div>
+            <div class="card-top">
+              <span class="chip">Cinematography AI</span>
+              <span class="ver">v4.6</span>
+            </div>
+            <h3>EnDirect Tor 4.6</h3>
+            <p>Autonomous virtual film director controlling chase-plane angles, handheld smartphone motion, depth-of-field, and scene choreography inside SimCo Arch.</p>
           </div>
-          <h3>EnDirect Tor 4.6</h3>
-          <p>Autonomous camera director that frames chase-plane passes, handheld smartphone motion, depth-of-field, and dynamic traffic timing for believable real-world footage.</p>
-        </div>
-        <div class="card-spec">Control: Lens Physics & Scene Choreography</div>
-      </article>
+          <div class="card-foot">CAMERA // LENS PHYSICS & FRAMING</div>
+        </article>
 
-      <article class="model-card" data-group="dev">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Audit & Watermarks</span>
-            <span class="ver">v6.9</span>
+        <article class="card" data-cat="dev">
+          <div>
+            <div class="card-top">
+              <span class="chip">Audit & Watermarks</span>
+              <span class="ver">v6.9</span>
+            </div>
+            <h3>EchArch Onfirmative 6.9</h3>
+            <p>Audits every frame for lighting or geometric flaws until perfected, while stamping bold anti-panic watermarks exclusively onto simulated real-world crashes.</p>
           </div>
-          <h3>EchArch Onfirmative 6.9</h3>
-          <p>Inspects every rendered frame for lighting or geometric flaws until perfected, while enforcing bold anti-panic watermarks exclusively on simulated real-world crashes.</p>
-        </div>
-        <div class="card-spec">Policy: Selective Anti-Panic Watermarking</div>
-      </article>
+          <div class="card-foot">POLICY // SELECTIVE PANIC-SHIELD</div>
+        </article>
 
-      <article class="model-card" data-group="dev">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Repo & Consent Gate</span>
-            <span class="ver">Core</span>
+        <article class="card" data-cat="dev">
+          <div>
+            <div class="card-top">
+              <span class="chip">Repo & Consent Gate</span>
+              <span class="ver">Core</span>
+            </div>
+            <h3>OpenArch AccountalConsentus</h3>
+            <p>Manages supervised repository runs, forks, and pull requests under user consent—triggering an instant mainframe kill-switch if any anomaly is detected.</p>
           </div>
-          <h3>OpenArch AccountalConsentus</h3>
-          <p>Enables supervised repository runs, forks, and pull requests. Operates strictly under user consent and triggers an immediate mainframe shutdown if any anomaly occurs.</p>
-        </div>
-        <div class="card-spec">Security: Instant Mainframe Kill-Switch</div>
-      </article>
+          <div class="card-foot">SECURITY // INSTANT MAINFRAME KILL-SWITCH</div>
+        </article>
 
-      <article class="model-card" data-group="dev">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Cyber Quarantine</span>
-            <span class="ver">v5.0</span>
+        <article class="card" data-cat="dev">
+          <div>
+            <div class="card-top">
+              <span class="chip">Cyber Quarantine</span>
+              <span class="ver">v5.0</span>
+            </div>
+            <h3>ArchAntiVirus Corona 5.0</h3>
+            <p>Inspired by 2020 pandemic containment protocols, this deep scanner inspects every custom mod, shader, and binary mesh before quarantine or deployment.</p>
           </div>
-          <h3>ArchAntiVirus Corona 5.0</h3>
-          <p>Inspired by 2020 pandemic containment protocols, this deep scanner inspects every custom mod, shader, and binary mesh for malware before isolating or approving deployment.</p>
-        </div>
-        <div class="card-spec">Defense: Zero-Trust Mod Quarantine</div>
-      </article>
+          <div class="card-foot">DEFENSE // ZERO-TRUST MOD QUARANTINE</div>
+        </article>
 
-      <article class="model-card" data-group="dev">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Code & Add-On Suite</span>
-            <span class="ver">v7.55 / v4.5</span>
+        <article class="card" data-cat="dev">
+          <div>
+            <div class="card-top">
+              <span class="chip">Code & Mod Suite</span>
+              <span class="ver">v7.55 / v4.5</span>
+            </div>
+            <h3>EnCoder ArchCCHTJS & FileToChange</h3>
+            <p>Compiles C, C++, HTML, TypeScript, and JavaScript into playable game worlds while FileToChange 4.5 packages custom aircraft and map add-ons safely.</p>
           </div>
-          <h3>EnCoder ArchCCHTJS & FileToChange</h3>
-          <p>Compiles C, C++, HTML, TypeScript, and JavaScript into playable game worlds while FileToChange 4.5 packages custom aircraft and map add-ons safely.</p>
-        </div>
-        <div class="card-spec">Pipeline: Compile -> Corona 5.0 Scan -> Deploy</div>
-      </article>
+          <div class="card-foot">STACK // C / C++ / HTML / TS / JS</div>
+        </article>
 
-      <article class="model-card" data-group="physics">
-        <div>
-          <div class="card-meta">
-            <span class="tag">World, Sound & Time</span>
-            <span class="ver">v8.1 / v3.2 / v4.0</span>
+        <article class="card" data-cat="physics">
+          <div>
+            <div class="card-top">
+              <span class="chip">World, Sound & Time</span>
+              <span class="ver">v8.1 / v3.2 / v4.0</span>
+            </div>
+            <h3>TerraArch, ArchSonic & ChronoArch</h3>
+            <p>Unites planetary satellite terrain and weather (TerraArch 8.1) with 3D Doppler acoustics (ArchSonic 3.2) and black-box time-rewinding (ChronoArch Voxel 4.0).</p>
           </div>
-          <h3>TerraArch, ArchSonic & ChronoArch</h3>
-          <p>Combines planetary satellite terrain and live weather (TerraArch 8.1) with 3D acoustic Doppler sound (ArchSonic 3.2) and black-box time-rewinding (ChronoArch Voxel 4.0).</p>
-        </div>
-        <div class="card-spec">Environment: Full Planetary & Timeline Control</div>
-      </article>
+          <div class="card-foot">ENVIRONMENT // GLOBAL 1:1 & TIMELINE</div>
+        </article>
 
-      <article class="model-card" data-group="core">
-        <div>
-          <div class="card-meta">
-            <span class="tag">Local Desktop Vault</span>
-            <span class="ver">Offline</span>
+        <article class="card" data-cat="core">
+          <div>
+            <div class="card-top">
+              <span class="chip">Local Workstation AI</span>
+              <span class="ver">Offline</span>
+            </div>
+            <h3>Offline Desktop Knowledge Vault</h3>
+            <p>Downloadable local conversational model pre-loaded with compressed aviation manuals, coding references, and historical archives for instant offline recall.</p>
           </div>
-          <h3>Offline Workstation Assistant</h3>
-          <p>A downloadable desktop conversational model pre-loaded with compressed aviation manuals, coding references, and historical archives for instant offline recall.</p>
-        </div>
-        <div class="card-spec">Deployment: 100% Local Hardware Execution</div>
-      </article>
-    </div>
+          <div class="card-foot">DEPLOYMENT // 100% LOCAL EXECUTION</div>
+        </article>
+      </div>
+    </section>
 
-    <section class="safety-section" id="safety">
+    <section class="shield-panel" id="governance">
       <div>
-        <h2>Built for discovery, locked against public panic.</h2>
+        <h2>Engineered for discovery. Locked against public panic.</h2>
         <p>
-          Because ConquerArch Gen 12.6 and SimCo Arch produce visuals indistinguishable from real camera footage, the Arch-Echo Foundation remains strictly private—protected by automated containment rules.
+          Because ConquerArch Gen 12.6 and SimCo Arch render scenes indistinguishable from real camera footage, the Arch-Echo Foundation operates strictly behind closed doors under automated containment laws.
         </p>
       </div>
-      <div class="safety-rules">
-        <div class="rule-box">
-          <strong>01 // SELECTIVE WATERMARKING</strong>
-          Creative and gaming showcases remain clean, while any simulated crash or real-world disaster receives a mandatory, unremovable warning banner.
+      <div class="shield-list">
+        <div class="shield-item">
+          <strong>01 // SELECTIVE ANTI-PANIC WATERMARKING</strong>
+          Gaming and creative showcases output completely clean, while simulated real-world crashes receive a mandatory, unremovable warning banner.
         </div>
-        <div class="rule-box">
-          <strong>02 // ANTI-TAMPER ENFORCEMENT</strong>
-          External platforms or tools attempting to strip Arch-Echo safety watermarks face strict legal and financial penalties.
+        <div class="shield-item">
+          <strong>02 // WATERMARK-REMOVAL PENALTIES</strong>
+          Any external platform or tool attempting to strip Arch-Echo safety watermarks is subject to strict financial and legal penalties.
         </div>
-        <div class="rule-box">
+        <div class="shield-item">
           <strong>03 // SUPERVISED NETWORK KILL-SWITCH</strong>
-          OpenArch AccountalConsentus blocks unauthorized web access and immediately reports any anomaly to the OAB mainframe.
+          OpenArch AccountalConsentus blocks unauthorized internet access and immediately logs anomalies to the OAB mainframe database.
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div>Arch-Echo Foundation — Orbital Aeronautics Bureau • Synthetix Labs • AetherMind • DeepVector • NovaSpark</div>
-    <div>Internal Showcase Portal • Non-Public Architecture</div>
+    <div>ARCH-ECHO FOUNDATION — Orbital Aeronautics Bureau • Synthetix Labs • AetherMind • DeepVector • NovaSpark</div>
+    <div>RESTRICTED INTERNAL SHOWCASE • NON-PUBLIC RELEASE</div>
   </footer>
 
   <script>
-    function filterModels(group, btn) {
-      document.querySelectorAll('.tab-btn').forEach(function(b) {
+    function filterCards(cat, btn) {
+      document.querySelectorAll('.pill-btn').forEach(function(b) {
         b.classList.remove('active');
       });
       btn.classList.add('active');
 
-      document.querySelectorAll('.model-card').forEach(function(card) {
-        if (group === 'all' || card.dataset.group === group) {
+      document.querySelectorAll('.card').forEach(function(card) {
+        if (cat === 'all' || card.dataset.cat === cat) {
           card.style.display = 'flex';
         } else {
           card.style.display = 'none';
